@@ -34,6 +34,17 @@ Short paragraph explaining the project's purpose, scope, and what makes it worth
 
 ---
 
+## SCREENSHOTS
+Rendered from `01_MainMenuScene` with Unity's stock UI (no custom colours or sprites).
+
+| Main menu | About |
+|---|---|
+| ![Main menu](docs/screenshots/main-menu.png) | ![About](docs/screenshots/about.png) |
+| **Settings** | **Exit popup** |
+| ![Settings](docs/screenshots/settings.png) | ![Exit popup](docs/screenshots/exit-popup.png) |
+
+---
+
 ## ARCHITECTURE
 Brief summary of the core architecture pattern used, with a link to the full doc for anyone who wants details.
 
