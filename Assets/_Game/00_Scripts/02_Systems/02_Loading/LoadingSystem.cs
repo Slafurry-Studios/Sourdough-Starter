@@ -27,6 +27,8 @@ namespace Slafurry.Systems
         private readonly List<IInitializable> _registered = new();
         private readonly List<IInitializable> _pendingLate = new();
         private bool _snapshotTaken;
+        private bool _bootComplete;
+        private bool _lateBatchRunning;
         private Coroutine _lateBatchRoutine;
 
         public event Action<float> OnProgressChanged;
@@ -37,12 +39,27 @@ namespace Slafurry.Systems
         {
             _registered.Add(obj);
 
-            if (_snapshotTaken)
-            {
-                _pendingLate.Add(obj);
-                if (_lateBatchRoutine == null)
-                    _lateBatchRoutine = StartCoroutine(ProcessLateBatch());
-            }
+            // Objects whose Start() ran before LoadSequence took its snapshot
+            // are already inside that snapshot - nothing to queue.
+            if (!_snapshotTaken)
+                return;
+
+            // Registered after the snapshot: hand it to the late batch.
+            // The batch must not start while the boot sequence is still running,
+            // otherwise both coroutines Initialize()/PostInitialize() objects at
+            // the same time and OnLoadingComplete fires while boot is unfinished.
+            _pendingLate.Add(obj);
+
+            if (_bootComplete)
+                TryStartLateBatch();
+        }
+
+        private void TryStartLateBatch()
+        {
+            if (_lateBatchRunning || _pendingLate.Count == 0)
+                return;
+
+            _lateBatchRoutine = StartCoroutine(ProcessLateBatch());
         }
 
         void Start() => StartCoroutine(LoadSequence());
@@ -74,11 +91,17 @@ namespace Slafurry.Systems
             OnStatusChanged?.Invoke("Ready!");
             OnLoadingComplete?.Invoke();
 
+            // Boot is over only now, so everything that registered while it was
+            // running is processed afterwards as one batch, never in parallel.
+            _bootComplete = true;
+            TryStartLateBatch();
         }
 
         private IEnumerator ProcessLateBatch()
         {
-            while (true)
+            _lateBatchRunning = true;
+
+            while (_pendingLate.Count > 0)
             {
                 yield return null;
 
@@ -111,7 +134,11 @@ namespace Slafurry.Systems
                 OnLoadingComplete?.Invoke();
             }
 
+            _lateBatchRunning = false;
             _lateBatchRoutine = null;
+
+            // Catch registrations that slipped in while the batch was closing.
+            TryStartLateBatch();
         }
 
         private IEnumerator SafeInit(IInitializable obj)
