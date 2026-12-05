@@ -40,15 +40,14 @@ Brief summary of the core architecture pattern used, with a link to the full doc
 ```
 Assets/_Game/
 ├── 00_Scripts/
-│   ├── Core/       — base classes & interfaces (Singleton, GameSystem, Manager)
-│   ├── Systems/    — persistent cross-scene services (Audio, Save, Scene, Localization)
-│   ├── Manager/    — per-session gameplay coordinators
-│   ├── Game/       — per-instance controllers & entities (+ Triggers/)
-│   ├── UI/         — reactive observers & screen coordination
-│   └── Utils/      — generic reusable helpers (GameFeel, extensions)
+│   ├── 00_Core/    — base classes & interfaces (Singleton, GameSystem, Manager)
+│   ├── 01_Utils/   — generic reusable helpers (Attributes, Pool, VFX, GameFeel, UI)
+│   ├── 02_Systems/ — persistent cross-scene services (Save, Localization, Scene, Audio, Input, Pause)
+│   ├── 03_UI/      — reactive observers & screen coordination (Generic, Menu)
+│   └── 04_Game/    — per-instance controllers & entities (+ Triggers/)
 ├── 01_Objects/     — prefabs & data, grouped by domain
 ├── 03_Audio/       — GameAudioMixer + Music/SFX (Drive-synced clips)
-├── 04_Scenes/      — Boot.unity (in Build Settings)
+├── 04_Scenes/      — 00_Boot + 01_MainMenuScene (Build Settings 0/1)
 └── 05_Settings/    — URP, Input
 ```
 
@@ -67,13 +66,13 @@ See [`ARCHITECTURE.md`](./ARCHITECTURE.md) for the full breakdown of base classe
 git clone https://github.com/muhammadzaini213/Sourdough-Starter.git
 cd Sourdough-Starter
 ```
-Open the project in Unity Hub, let it import, then open `Assets/_Game/04_Scenes/Boot.unity`.
+Open the project in Unity Hub, let it import, then open `Assets/_Game/04_Scenes/00_Boot.unity` and press Play — it boots into `01_MainMenuScene`.
 
 ---
 
 ## GITHUB WORKFLOWS
 
-CI/CD covers Google Drive asset sync (`track`/`retrieve`), a **PR compile gate** (`unity-compile`), and Unity builds deployed to itch.io. Setup (secrets/variables) and usage are documented in [`GITHUB_WORKFLOWS.md`](./GITHUB_WORKFLOWS.md).
+CI/CD covers Google Drive asset sync (`track`/`retrieve`), a **PR compile gate** (`unity-compile`), and Unity builds (Windows and WebGL) deployed to itch.io. Setup (secrets/variables) and usage are documented in [`GITHUB_WORKFLOWS.md`](./GITHUB_WORKFLOWS.md).
 
 ---
 

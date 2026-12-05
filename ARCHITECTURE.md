@@ -12,7 +12,7 @@ Assets/_Game/           # all game content lives here (not Assets/ root)
 ├── 00_Scripts/         # all C# (see below)
 ├── 01_Objects/         # prefabs & ScriptableObjects, grouped by domain
 ├── 03_Audio/           # GameAudioMixer.mixer + Music/SFX (Drive-synced clips)
-├── 04_Scenes/          # Boot.unity (in Build Settings)
+├── 04_Scenes/          # 00_Boot.unity (idx 0) + 01_MainMenuScene.unity (idx 1)
 └── 05_Settings/        # URP, Input System
 ```
 Numeric prefixes are used at root level because several root folders get
@@ -26,33 +26,68 @@ of widening the same level.
 
 ---
 
-## `00_Scripts/` (no numeric prefix)
+## Scenes
+- `00_Boot` — the only scene that carries systems: `LoadingSystem` on the
+  `====== LOADING ======` root, everything else on `====== SYSTEM ======`,
+  plus `BootstrapLoader`, which opens the first real scene once boot ends.
+- `01_MainMenuScene` — no systems, just a Canvas: main menu, About,
+  Settings and Exit as `CanvasGroup` popups driven by `MainMenuUI`.
+- Naming: `XX_NameScene` (`00_Boot`, `01_MainMenuScene`, `02_GameplayScene`, …).
+  Both current scenes are enabled in Build Settings, at index 0 and 1.
+- Code never holds a scene name string: scripts take a `SceneReference`
+  asset from `01_Objects/Data/Scenes/` (`SceneRef_00_Boot`,
+  `SceneRef_01_MainMenuScene`), checked against `^\d{2}_[A-Za-z][A-Za-z0-9]*$`
+  in `OnValidate`. Renaming a scene means renaming the file **and** its
+  `.meta`, then re-pointing the asset — no C# edit.
+- Build targets: **Windows** and **WebGL**. The macOS target was dropped
+  from `unity-itchio-deploy.yml`; add it back to `BuildScript.cs` and the
+  workflow matrix if a Mac build is ever needed.
+
+---
+
+## `00_Scripts/` (prefixed by edit frequency)
 ```
 00_Scripts/
-├── Core/
-│   ├── Interface/     — IInitializable, IResettable
-│   └── Abstract/      — Singleton, GameSystem, LocalSingleton, Manager
-├── Systems/            — GameSystem<T> subclasses, persistent cross-scene services
-├── Manager/            — Manager subclasses, per-session gameplay coordinators
-├── Game/               — Controllers & per-instance entities (incl. Triggers/)
-├── UI/                 — reactive observers & screen coordination
-└── Utils/
-    └── GameFeel/       — reusable gamefeel effects
+├── 00_Core/
+│   ├── 00_Interface/  — IInitializable, IResettable
+│   └── 01_Abstract/   — Singleton, GameSystem, LocalSingleton, Manager
+├── 01_Utils/
+│   ├── 00_Attributes/ — inspector/debug attributes
+│   ├── 01_Pool/       — pooling helpers
+│   ├── 02_VFX/        — VFXCleaner
+│   ├── 03_GameFeel/   — reusable gamefeel effects (+ 00_Effects/)
+│   └── 04_UI/         — portable UI helpers
+├── 02_Systems/        — GameSystem<T> subclasses, persistent cross-scene services
+│   ├── 00_Save/  01_Localization/  02_Loading/  03_Scene/
+│   ├── 04_Audio/      — AudioSystem (+ 00_Music/, 01_SFX/)
+│   └── 05_Input/  06_Pause/  07_VFX/
+├── 03_UI/             — reactive observers & screen coordination
+│   ├── 00_Generic/    — portable observers (+ 00_Text/ for localization)
+│   └── 01_Menu/       — MainMenuUI, MenuScreen, Settings/About/Exit popups
+└── 04_Game/           — controllers & per-instance entities
+    └── 00_Triggers/   — 00_Abstract/, 01_Audio/, 02_Scene/, 03_Primitive/
 ```
-No numeric prefix here unlike root — only 6 folders and no alphabetical
-collision that actually disrupts the workflow, so there's no real problem
-that prefixing would solve.
+The prefix is **edit frequency**, not dependency order: `00_Core` (opened
+once) sits on top, `04_Game` (opened daily) at the bottom, so the folders
+you keep scrolling back to stay put while the ones you rarely touch move
+out of the way. The same rule repeats one level down — `00_Interface`
+before `01_Abstract`, `00_Generic` before `01_Menu`.
+Adding a domain folder means appending the next number; renumbering an
+existing folder means renaming it **with** its `.meta` so GUIDs survive.
 
-Namespace root: `Slafurry.Systems.*` (Systems/), `Slafurry.Core.*`, `Slafurry.Utils.*`.
+Namespace root: `Slafurry.Core.*`, `Slafurry.Systems.*` (`02_Systems/`),
+`Slafurry.Utils.*` — namespaces are never prefixed, since a number is not
+a valid identifier.
 
 ### Where does this script go?
 Check its base class:
-- `GameSystem<T>` → `Systems/`
-- `Manager` → `Manager/`
-- Plain `MonoBehaviour` / `LocalSingleton<T>` that's gameplay-specific → `Game/`
-- Reactive UI observer tied to one system → `UI/`
-- Reactive UI observer that's generic/portable across projects → `UI/` (or a nested `Generic/` subfolder if it grows)
-- Generic, no dependency on game state → `Utils/`
+- `GameSystem<T>` → `02_Systems/` (one `NN_Name/` folder per service)
+- `Manager` → a `Manager/` domain folder under `04_Game/` once `GameManager` exists
+- Plain `MonoBehaviour` / `LocalSingleton<T>` that's gameplay-specific → `04_Game/`
+- Reactive UI observer tied to one system → `03_UI/`
+- Reactive UI observer that's generic/portable across projects → `03_UI/00_Generic/` (nested `00_Text/` if it grows)
+- Screen coordination / menus → `03_UI/01_Menu/`
+- Generic, no dependency on game state → `01_Utils/` (own `NN_Group/` when it grows)
 
 ---
 
@@ -65,7 +100,7 @@ Check its base class:
   (Unity still calls `Start()` on the first frame regardless of our custom
   boot order).
 
-## Base class map (`Core/Abstract/`)
+## Base class map (`00_Core/01_Abstract/`)
 - `Singleton<T>` — shared logic, NEVER used directly.
 - `GameSystem<T>` — Singleton subclass, persistent (`DontDestroyOnLoad`).
   Used for `...System` (e.g. `AudioSystem`, `SaveSystem`, `LoadingSystem`,
@@ -79,7 +114,7 @@ Check its base class:
   cannot compile until it's added. Used for `...Manager` (e.g. `EnemyManager`,
   `UIManager`).
 
-## Interfaces (`Core/Interface/`)
+## Interfaces (`00_Core/00_Interface/`)
 - `IInitializable` — one-time boot sequence contract: `Priority`,
   `Initialize()`, `PostInitialize()`.
 - `IResettable` — `ResetState()` contract, called repeatedly on
@@ -132,7 +167,7 @@ Enemy (root)
 
 ---
 
-## GameFeel system (`Utils/GameFeel/`)
+## GameFeel system (`01_Utils/03_GameFeel/`)
 - `IGameFeelEffect` — single contract (`Play(GameFeelContext ctx)`) for
   every effect (blink, squash, shake).
 - `GameFeelContext` — generic parameter struct (Intensity, Duration,
@@ -155,7 +190,7 @@ Enemy (root)
 - `AudioSystem` (`GameSystem<AudioSystem>`) — mixer/volume hub, holds NO
   UI references (Slider/Text) at all. Exposes `OnMusicVolumeChanged` /
   `OnSFXVolumeChanged` events; UI subscribes back via an observer
-  (`VolumeSliderUI` in `UI/`).
+  (`VolumeSliderUI` in `03_UI/`).
 - `MusicPlayer` / `SFXPlayer` — NOT standalone singletons, accessed via
   `AudioSystem.Music` / `AudioSystem.SFX` (static shortcut properties).
 - `MusicData` / `SFXData` — `ScriptableObject`, pure data.
@@ -176,7 +211,7 @@ Enemy (root)
   `Priority`.
 - Pure logic — fires events (`OnProgressChanged`, `OnStatusChanged`,
   `OnLoadingComplete`), holds NO Slider/Text reference. UI
-  (`LoadingScreenUI`) subscribes separately in `UI/`.
+  (`LoadingScreenUI`) subscribes separately in `03_UI/`.
 - Has a per-object timeout guard so a stuck `Initialize()` doesn't silently
   freeze the loading sequence forever.
 
@@ -199,7 +234,7 @@ Enemy (root)
 ### LocalizationSystem
 - `LocalizationTable` (`ScriptableObject`) — key → text data per language.
 - `LocalizationSystem` exposes `GetText(key)` + `OnLanguageChanged` event.
-- `LocalizedText` (`UI/Generic/`) — observer that auto-refreshes its text
+- `LocalizedText` (`03_UI/00_Generic/00_Text/`) — observer that auto-refreshes its text
   when the language changes, uses `[RequireComponent(typeof(TMP_Text))]` +
   `GetComponent` (no manual Inspector drag needed).
 
