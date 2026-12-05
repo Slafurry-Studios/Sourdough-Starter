@@ -55,7 +55,7 @@ All configuration is done under **Settings → Secrets and variables → Actions
 3. Click **Run workflow**, pick the branch (`main`) and (for deploy) choose inputs:
    - **platforms**: `All`, `Windows`, or `WebGL`
    - **release_type**: `release`, `beta`, or `alpha` — appended to the version tag, e.g. `v1.2.3-release`, `v1.2.3-beta`, `v1.2.3-alpha`
-   - **release_tag**: optional version number, e.g. `1.2.3` — the `v` prefix and `-{release_type}` suffix are added automatically, so just type `X.X.X`. Leave empty for an unversioned build (no GitHub Release). The last published version is shown as context in the run log
+   - **release_tag**: optional version number, e.g. `1.2.3` — the `v` prefix and `-{release_type}` suffix are added automatically, so just type `X.X.X`. Leave empty for an unversioned build (no GitHub Release). The last published **game** version is shown as context in the run log and Discord — read from the releases list filtered to game tags (`v*.X-release`/`-beta`/`-alpha`), so repo version releases such as `v4.1.3` are ignored
 4. Click **Run workflow** and watch the run log.
 
 `track.yml` also runs on its schedule; `retrieve.yml` and `unity-itchio-deploy.yml` are manual-only. `unity-compile.yml` runs automatically on PRs that touch game/project files.

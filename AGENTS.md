@@ -74,7 +74,7 @@ env:
 
 **`retrieve` does not run Unity** — no batchmode import, no editor download or licensing, so the job stays fast. New Drive files therefore land in the asset PR **without `.meta`**; those are generated the next time the project is opened in the Editor or when `unity-compile` runs. Import settings for new assets are defaults until someone sets them.
 
-**Deploy inputs** (`unity-itchio-deploy.yml`, manual): `platforms` (All/Windows/WebGL) · `release_type` (release/beta/alpha) · `release_tag` (type `1.2.3`; the `v` prefix and `-{release_type}` suffix are added **automatically** → `v1.2.3-release` / `v1.2.3-beta` / `v1.2.3-alpha`). Leave `release_tag` empty for an unversioned build (no GitHub Release). The last published version is fetched via `gh api releases/latest` and shown in the log + Discord.
+**Deploy inputs** (`unity-itchio-deploy.yml`, manual): `platforms` (All/Windows/WebGL) · `release_type` (release/beta/alpha) · `release_tag` (type `1.2.3`; the `v` prefix and `-{release_type}` suffix are added **automatically** → `v1.2.3-release` / `v1.2.3-beta` / `v1.2.3-alpha`). Leave `release_tag` empty for an unversioned build (no GitHub Release). The last published **game** version is read from `gh api releases?per_page=100`, filtered to game tags (`v*.X-release`/`-beta`/`-alpha`), so repo version releases (`v4.1.3`) are skipped; it is shown in the log + Discord.
 
 **Deploy changelogs** — two steps build a `git log` changelog (since previous tag, else `HEAD~1..HEAD`): the Discord notification uses it for Gemini **flavor text**; the GitHub Release body is written by **Gemini** from the same commit list. No `generate_release_notes`.
 

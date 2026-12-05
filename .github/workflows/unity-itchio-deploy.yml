@@ -417,9 +417,12 @@ jobs:
 
           echo "value=${VERSION}" >> "$GITHUB_OUTPUT"
 
-          # Look up the last published version for context (best-effort).
-          PREVIOUS=$(gh api "repos/${{ github.repository }}/releases/latest" \
-            --jq '.tag_name' 2>/dev/null || true)
+          # Look up the last published game build for context (best-effort).
+          # Only game tags count (v1.2.3-release / -beta / -alpha): the repo also
+          # ships versioned releases (v4.1.3), which are not game builds.
+          PREVIOUS=$(gh api "repos/${{ github.repository }}/releases?per_page=100" \
+            --jq '[.[] | select(.tag_name | test("^v[0-9]+[.][0-9]+[.][0-9]+-(release|beta|alpha)$")) | .tag_name][0] // ""' \
+            2>/dev/null || true)
           echo "previous=${PREVIOUS}" >> "$GITHUB_OUTPUT"
 
           echo "========================================"
@@ -576,11 +579,13 @@ jobs:
         run: |
           set -e
 
-          PREV_TAG=$(git describe --tags --abbrev=0 2>/dev/null || true)
+          # Game tags only - repo version tags (v4.1.3) are not build boundaries.
+          DESCRIBE_ARGS=(--tags --abbrev=0 --match 'v*-release' --match 'v*-beta' --match 'v*-alpha')
+          PREV_TAG=$(git describe "${DESCRIBE_ARGS[@]}" 2>/dev/null || true)
 
           if [ -n "$PREV_TAG" ]; then
             if [ "$(git rev-parse "${PREV_TAG}^{commit}" 2>/dev/null)" = "$(git rev-parse HEAD)" ]; then
-              PREV_TAG=$(git describe --tags --abbrev=0 "${PREV_TAG}^" 2>/dev/null || true)
+              PREV_TAG=$(git describe "${DESCRIBE_ARGS[@]}" "${PREV_TAG}^" 2>/dev/null || true)
             fi
           fi
 
@@ -769,12 +774,14 @@ jobs:
 
           # Prefer commits since the previous release tag.
           # Fall back to the previous commit → HEAD (this build's changes).
-          PREV_TAG=$(git describe --tags --abbrev=0 2>/dev/null || true)
+          # Game tags only - repo version tags (v4.1.3) are not build boundaries.
+          DESCRIBE_ARGS=(--tags --abbrev=0 --match 'v*-release' --match 'v*-beta' --match 'v*-alpha')
+          PREV_TAG=$(git describe "${DESCRIBE_ARGS[@]}" 2>/dev/null || true)
 
           if [ -n "$PREV_TAG" ]; then
             # If HEAD itself is the tag, step back to the tag before it.
             if [ "$(git rev-parse "${PREV_TAG}^{commit}" 2>/dev/null)" = "$(git rev-parse HEAD)" ]; then
-              PREV_TAG=$(git describe --tags --abbrev=0 "${PREV_TAG}^" 2>/dev/null || true)
+              PREV_TAG=$(git describe "${DESCRIBE_ARGS[@]}" "${PREV_TAG}^" 2>/dev/null || true)
             fi
           fi
 
