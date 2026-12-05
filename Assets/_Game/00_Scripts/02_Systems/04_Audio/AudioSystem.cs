@@ -104,6 +104,12 @@ namespace Slafurry.Systems.Audio
         public const float MaxDb = 20f;
         public const float DefaultDb = 0f;
 
+        // Current values, read back from the same PlayerPrefs the volume keys are
+        // written to, so UI can initialise its sliders without duplicating the keys.
+        public float MasterDb => PlayerPrefs.GetFloat(MasterPref, DefaultDb);
+        public float MusicDb => PlayerPrefs.GetFloat(MusicPref, DefaultDb);
+        public float SFXDb => PlayerPrefs.GetFloat(SFXPref, DefaultDb);
+
         // ======================== GAME SYSTEM LIFECYCLE ========================
 
         public override IEnumerator Initialize()

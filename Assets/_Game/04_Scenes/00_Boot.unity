@@ -257,7 +257,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a565c8ffbeeb237cf845197f23474a59, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Slafurry.Systems.Bootstrap.BootstrapLoader
-  targetSceneName: MainMenu
+  targetScene: {fileID: 11400000, guid: f2a225d0eccbe2637aa0db43126bf50e, type: 2}
   systemsToWaitFor: []
   minimumDelay: 0
 --- !u!1 &721020367
@@ -613,6 +613,11 @@ PrefabInstance:
         type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6878034365908552965, guid: 90d123569ba8f5a8791eda9d6a350f27,
+        type: 3}
+      propertyPath: m_ClearFlags
+      value: 2
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
