@@ -143,7 +143,7 @@ namespace Slafurry.Systems.Audio
             musicPlayer.PlayMusic(currentSceneName);
         }
 
-        // ======================== VOLUME CHANGER (dalam dB) ========================
+        // ======================== VOLUME CHANGER (in dB) ========================
 
         public void UpdateMasterVolume(float db)
         {
