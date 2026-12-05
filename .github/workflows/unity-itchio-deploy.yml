@@ -885,7 +885,7 @@ jobs:
             echo "Raw response:"
             echo "$RESPONSE"
 
-            TEXT="Build baru ${GAME_DISPLAY_NAME} versi ${VERSION} sudah tayang di itch.io!"
+            TEXT="New ${GAME_DISPLAY_NAME} build ${VERSION} is live on itch.io!"
           fi
 
           {
@@ -1054,7 +1054,7 @@ jobs:
 
           if [ -z "$TEXT" ]; then
             echo "Gemini failed, using fallback message."
-            TEXT="Build & deploy ${GAME_DISPLAY_NAME} ke itch.io gagal (${PLATFORM_LIST}). Sila cek log: ${RUN_URL}"
+            TEXT="Building and deploying ${GAME_DISPLAY_NAME} to itch.io failed (${PLATFORM_LIST}). Check the log: ${RUN_URL}"
           fi
 
           {

@@ -160,7 +160,7 @@ jobs:
 
           if [ -z "$TEXT" ]; then
             echo "Gemini failed, using fallback message."
-            TEXT="Track drive changes untuk ${{ github.repository }} gagal. Sila cek log: ${RUN_URL}"
+            TEXT="Tracking drive changes for ${{ github.repository }} failed. Check the log: ${RUN_URL}"
           fi
 
           {

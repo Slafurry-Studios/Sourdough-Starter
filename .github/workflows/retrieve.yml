@@ -255,7 +255,7 @@ jobs:
 
           if [ -z "$TEXT" ]; then
             echo "Gemini failed, using fallback message."
-            TEXT="Retrieve drive files untuk ${{ github.repository }} gagal. Sila cek log: ${RUN_URL}"
+            TEXT="Retrieving drive files for ${{ github.repository }} failed. Check the log: ${RUN_URL}"
           fi
 
           {
