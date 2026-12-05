@@ -11,7 +11,6 @@ on:
         options:
           - "All"
           - "Windows"
-          - "macOS"
           - "WebGL"
       release_type:
         description: "Release type baked into the version tag: release/beta/alpha → v1.2.3-release / v1.2.3-beta / v1.2.3-alpha."
@@ -47,7 +46,6 @@ env:
   GAME_DISPLAY_NAME: ${{ vars.GAME_DISPLAY_NAME || vars.ITCH_GAME }}
 
   ITCH_CHANNEL_WINDOWS: ${{ vars.ITCH_CHANNEL_WINDOWS || 'windows' }}
-  ITCH_CHANNEL_MAC: ${{ vars.ITCH_CHANNEL_MAC || 'mac' }}
   ITCH_CHANNEL_WEBGL: ${{ vars.ITCH_CHANNEL_WEBGL || 'html5' }}
 
   # ============================================================
@@ -90,21 +88,17 @@ jobs:
           PLATFORM="${{ inputs.platforms }}"
 
           WINDOWS_ENTRY='{"name":"Windows","os":"windows-latest","target":"StandaloneWindows64","artifact":"Build-Windows","output":"build/StandaloneWindows64"}'
-          MACOS_ENTRY='{"name":"macOS","os":"macos-latest","target":"StandaloneOSX","artifact":"Build-macOS","output":"build/StandaloneOSX"}'
           WEBGL_ENTRY='{"name":"WebGL","os":"macos-latest","target":"WebGL","artifact":"Build-WebGL","output":"build/WebGL"}'
 
           case "$PLATFORM" in
             Windows)
               MATRIX="{\"include\":[${WINDOWS_ENTRY}]}"
               ;;
-            macOS)
-              MATRIX="{\"include\":[${MACOS_ENTRY}]}"
-              ;;
             WebGL)
               MATRIX="{\"include\":[${WEBGL_ENTRY}]}"
               ;;
             *)
-              MATRIX="{\"include\":[${WINDOWS_ENTRY},${MACOS_ENTRY},${WEBGL_ENTRY}]}"
+              MATRIX="{\"include\":[${WINDOWS_ENTRY},${WEBGL_ENTRY}]}"
               ;;
           esac
 
@@ -448,18 +442,6 @@ jobs:
 
 
       # ========================================================
-      # DOWNLOAD MACOS
-      # ========================================================
-
-      - name: Download macOS build
-        if: inputs.platforms == 'All' || inputs.platforms == 'macOS' || inputs.platforms == ''
-        uses: actions/download-artifact@v4
-        with:
-          name: Build-macOS
-          path: builds/macos
-
-
-      # ========================================================
       # DOWNLOAD WEBGL
       # ========================================================
 
@@ -482,12 +464,6 @@ jobs:
           echo "WINDOWS"
           echo "========================================"
           find builds/windows -maxdepth 6 -print 2>/dev/null || echo "(not built this run)"
-
-          echo ""
-          echo "========================================"
-          echo "MACOS"
-          echo "========================================"
-          find builds/macos -maxdepth 6 -print 2>/dev/null || echo "(not built this run)"
 
           echo ""
           echo "========================================"
@@ -541,24 +517,6 @@ jobs:
           butler push \
             builds/windows \
             "${ITCH_USER}/${ITCH_GAME}:${ITCH_CHANNEL_WINDOWS}" \
-            --userversion "${{ steps.version.outputs.value }}"
-
-
-      # ========================================================
-      # PUSH MACOS
-      # ========================================================
-
-      - name: Push macOS to itch.io
-        if: inputs.platforms == 'All' || inputs.platforms == 'macOS' || inputs.platforms == ''
-        env:
-          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
-        shell: bash
-        run: |
-          set -e
-
-          butler push \
-            builds/macos \
-            "${ITCH_USER}/${ITCH_GAME}:${ITCH_CHANNEL_MAC}" \
             --userversion "${{ steps.version.outputs.value }}"
 
 
@@ -729,18 +687,6 @@ jobs:
 
 
       # ========================================================
-      # DOWNLOAD MACOS
-      # ========================================================
-
-      - name: Download macOS build
-        if: inputs.platforms == 'All' || inputs.platforms == 'macOS' || inputs.platforms == ''
-        uses: actions/download-artifact@v4
-        with:
-          name: Build-macOS
-          path: builds/macOS
-
-
-      # ========================================================
       # DOWNLOAD WEBGL
       # ========================================================
 
@@ -766,7 +712,6 @@ jobs:
           VERSION="${{ needs.deploy.outputs.version }}"
 
           [ -d Windows ] && zip -r "../${VERSION}-Windows.zip" Windows
-          [ -d macOS ] && zip -r "../${VERSION}-macOS.zip" macOS
           [ -d WebGL ] && zip -r "../${VERSION}-WebGL.zip" WebGL
 
 
@@ -880,7 +825,7 @@ jobs:
           set -e
 
           if [ -z "${PLATFORMS_INPUT}" ] || [ "${PLATFORMS_INPUT}" = "All" ]; then
-            PLATFORM_LIST="Windows, macOS, and Web"
+            PLATFORM_LIST="Windows and Web"
           else
             PLATFORM_LIST="${PLATFORMS_INPUT}"
           fi
@@ -966,14 +911,11 @@ jobs:
 
           if [ -z "${PLATFORMS_INPUT}" ] || [ "${PLATFORMS_INPUT}" = "All" ]; then
             WIN_STATUS="✅"
-            MAC_STATUS="✅"
             WEB_STATUS="✅"
           else
             WIN_STATUS="⏭️"
-            MAC_STATUS="⏭️"
             WEB_STATUS="⏭️"
             [ "${PLATFORMS_INPUT}" = "Windows" ] && WIN_STATUS="✅"
-            [ "${PLATFORMS_INPUT}" = "macOS" ] && MAC_STATUS="✅"
             [ "${PLATFORMS_INPUT}" = "WebGL" ] && WEB_STATUS="✅"
           fi
 
@@ -985,7 +927,6 @@ jobs:
             --arg title "${GAME_DISPLAY_NAME} — Build ${VERSION} deployed" \
             --arg url "$ITCH_URL" \
             --arg win "$WIN_STATUS" \
-            --arg mac "$MAC_STATUS" \
             --arg web "$WEB_STATUS" \
             --arg rel "$RELEASE_LABEL" \
             --arg prev "$PREVIOUS_LABEL" \
@@ -1000,11 +941,6 @@ jobs:
                     {
                       name: "Windows",
                       value: $win,
-                      inline: true
-                    },
-                    {
-                      name: "macOS",
-                      value: $mac,
                       inline: true
                     },
                     {
@@ -1069,7 +1005,7 @@ jobs:
           RUN_URL="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
 
           if [ -z "${PLATFORMS_INPUT}" ] || [ "${PLATFORMS_INPUT}" = "All" ]; then
-            PLATFORM_LIST="Windows, macOS, and Web"
+            PLATFORM_LIST="Windows and Web"
           else
             PLATFORM_LIST="${PLATFORMS_INPUT}"
           fi
@@ -1137,14 +1073,11 @@ jobs:
 
           if [ -z "${PLATFORMS_INPUT}" ] || [ "${PLATFORMS_INPUT}" = "All" ]; then
             WIN_STATUS="❌"
-            MAC_STATUS="❌"
             WEB_STATUS="❌"
           else
             WIN_STATUS="⏭️"
-            MAC_STATUS="⏭️"
             WEB_STATUS="⏭️"
             [ "${PLATFORMS_INPUT}" = "Windows" ] && WIN_STATUS="❌"
-            [ "${PLATFORMS_INPUT}" = "macOS" ] && MAC_STATUS="❌"
             [ "${PLATFORMS_INPUT}" = "WebGL" ] && WEB_STATUS="❌"
           fi
 
@@ -1153,7 +1086,6 @@ jobs:
             --arg title "Build Failed — ${GAME_DISPLAY_NAME}" \
             --arg url "$RUN_URL" \
             --arg win "$WIN_STATUS" \
-            --arg mac "$MAC_STATUS" \
             --arg web "$WEB_STATUS" \
             '{
               embeds: [
@@ -1166,11 +1098,6 @@ jobs:
                     {
                       name: "Windows",
                       value: $win,
-                      inline: true
-                    },
-                    {
-                      name: "macOS",
-                      value: $mac,
                       inline: true
                     },
                     {
