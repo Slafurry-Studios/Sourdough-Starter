@@ -4,13 +4,13 @@ using UnityEngine;
 public class MusicTrigger : BaseTrigger
 {
     [Header("Music Track")]
-    [SerializeField] private string trackName;
+    [SerializeField] private MusicReference music;
     [SerializeField] private float fadeDuration = -1f;
 
     public void PlayMusic()
     {
         if (!CanTrigger()) return;
-        Audio.PlayMusic(trackName, fadeDuration);
+        Audio.PlayMusic(music, fadeDuration);
         AddTriggerCount();
     }
 

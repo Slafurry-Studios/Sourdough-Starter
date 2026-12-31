@@ -7,22 +7,20 @@ public class SFXTrigger : BaseTrigger
     [SerializeField] private GameObject sfxSource;
 
     [Header("Audio Data")]
-    [SerializeField] private string category;
-    [SerializeField] private string key;
+    [SerializeField] private SFXReference sfx;
 
     private GameObject Source => sfxSource != null ? sfxSource : gameObject;
     public void PlaySfx()
     {
         if (!CanTrigger()) return;
-        Audio.PlaySFX3D(category, key, Source.transform.position);
+        Audio.PlaySFX3D(sfx, Source.transform.position);
         AddTriggerCount();
     }
 
     public void StopSFX()
     {
         if (!CanTrigger()) return;
-        if (!string.IsNullOrEmpty(key)) Audio.StopSFX(category, key);
-        else if (!string.IsNullOrEmpty(category)) Audio.StopSFX(category);
+        Audio.StopSFX(sfx);
         AddTriggerCount();
     }
 

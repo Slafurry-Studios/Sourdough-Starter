@@ -46,7 +46,8 @@ retrieve.py, track.py, core/, state/, requirements.txt  # Drive → assets tooli
 `Audio` · `Save` · `Pause` · `Controls` (input) · `Localize` · `SceneSystem`
 
 - Pause is a **key stack** (`Pause.On("UI")` / `Pause.Off("UI")`), not a bool — multiple holders can keep pause.
-- Save: Newtonsoft.Json → `Application.persistentDataPath/{fileName}.json` (caller omits `.json`).
+- Save: Newtonsoft.Json → `SaveSystem.SaveFolder/{fileName}.json` (caller omits `.json`). `SaveFolder` is `Application.persistentDataPath`, except on WebGL: a fixed folder named after the company and product, so an itch.io upload keeps old saves. Set both names in Player Settings before release and keep them.
+- **Audio names are data**: scripts take an `SFXReference` / `MusicReference` asset, not category, effect or track strings.
 - Linear volume → dB via `Mathf.Log10(x) * 20` before `AudioMixer.SetFloat`.
 - `GameFeel` is a **MonoBehaviour**, not a static facade.
 

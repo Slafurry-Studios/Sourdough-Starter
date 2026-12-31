@@ -6,14 +6,13 @@ namespace Slafurry.Utils.UI
 {
     /// <summary>
     /// Attach to any Button - automatically plays a UI click SFX through
-    /// AudioSystem.SFX instead of wiring PlaySFX2D manually per button in
+    /// Audio instead of wiring PlaySFX2D manually per button in
     /// the Inspector's OnClick list.
     /// </summary>
     [RequireComponent(typeof(Button))]
     public class UIButtonSFX : MonoBehaviour
     {
-        [SerializeField] private string category = "UI";
-        [SerializeField] private string effectName = "Click";
+        [SerializeField] private SFXReference clickSfx;
 
         private Button _button;
 
@@ -31,7 +30,7 @@ namespace Slafurry.Utils.UI
         private void PlayClickSFX()
         {
             if (AudioSystem.Instance != null)
-                AudioSystem.SFX.PlaySFX2D(category, effectName);
+                Audio.PlaySFX2D(clickSfx);
         }
     }
 }
